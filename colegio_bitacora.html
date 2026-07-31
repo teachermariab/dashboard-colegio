@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bitácora de Navegación - Colegio Balbino García</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Poppins', 'Arial', sans-serif;
+            background: #0a2e1a;
+            min-height: 100vh;
+            padding: 30px;
+            position: relative;
+            overflow-x: auto;
+        }
+
+        /* Fondo marinero */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                repeating-linear-gradient(90deg, rgba(212, 175, 55, 0.05) 0px, rgba(212, 175, 55, 0.05) 2px, transparent 2px, transparent 8px),
+                repeating-linear-gradient(0deg, rgba(26, 79, 46, 0.1) 0px, rgba(26, 79, 46, 0.1) 1px, transparent 1px, transparent 30px);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .wave-bg {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 120px;
+            background: repeating-linear-gradient(0deg, 
+                rgba(26, 79, 46, 0.15) 0px, 
+                rgba(26, 79, 46, 0.15) 20px,
+                transparent 20px,
+                transparent 40px);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .dashboard {
+            max-width: 1400px;
+            width: 100%;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.97);
+            border-radius: 40px;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.4);
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Cabecera */
+        .header-simple {
+            background: linear-gradient(135deg, #1a4f2e 0%, #0d3320 100%);
+            padding: 20px 30px;
+            text-align: center;
+            border-bottom: 3px solid #d4af37;
+            position: relative;
+        }
+
+        .header-simple h1 {
+            font-size: 2rem;
+            letter-spacing: 3px;
+            margin-bottom: 5px;
+            color: #d4af37;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .header-simple .subtitle {
+            font-size: 0.9rem;
+            color: rgba(255,255,255,0.85);
+        }
+
+        .anchor-icon {
+            font-size: 2rem;
+        }
+
+        .wave-decoration {
+            height: 3px;
+            background: repeating-linear-gradient(90deg, #d4af37 0px, #d4af37 15px, transparent 15px, transparent 30px);
+            margin-top: 12px;
+        }
+
+        /* Sección del objetivo y pilares */
+        .mission-section {
+            background: linear-gradient(135deg, #f5f0e0 0%, #fff8e8 100%);
+            padding: 20px 30px;
+            border-bottom: 2px solid #d4af37;
+            position: relative;
+        }
+
+        .mission-text {
+            text-align: center;
+            max-width: 900px;
+            margin: 0 auto 20px auto;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            color: #2d3748;
+        }
+
+        .mission-text strong {
+            color: #1a4f2e;
+        }
+
+        .pillars {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        .pillar {
+            background: white;
+            padding: 10px 20px;
+            border-radius: 40px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            border-left: 4px solid #d4af37;
+            transition: transform 0.2s;
+        }
+
+        .pillar:hover {
+            transform: translateY(-3px);
+        }
+
+        .pillar-icon {
+            font-size: 1.5rem;
+        }
+
+        .pillar-text {
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #1a4f2e;
+        }
+
+        /* Enlaces de encuestas */
+        .links-section {
+            background: #0d3320;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.3);
+        }
+
+        .survey-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(255,255,255,0.1);
+            padding: 10px 25px;
+            border-radius: 50px;
+            text-decoration: none;
+            color: white;
+            transition: all 0.3s;
+            border: 1px solid rgba(212, 175, 55, 0.5);
+        }
+
+        .survey-link:hover {
+            background: rgba(212, 175, 55, 0.2);
+            transform: scale(1.02);
+            border-color: #d4af37;
+        }
+
+        .survey-link .link-icon {
+            font-size: 1.3rem;
+        }
+
+        .survey-link .link-text {
+            font-weight: 500;
+        }
+
+        .survey-link .link-url {
+            font-size: 0.7rem;
+            opacity: 0.7;
+            font-family: monospace;
+        }
+
+        /* MOSAICO DE SEDES */
+        .mosaic-section {
+            padding: 0;
+            background: #0d3320;
+        }
+
+        .mosaic-title {
+            background: #0d3320;
+            color: #d4af37;
+            text-align: center;
+            padding: 12px;
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+        }
+
+        .mosaic-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2px;
+            background: #0d3320;
+        }
+
+        .mosaic-item {
+            background: #2a6b3f;
+            min-height: 160px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px;
+            transition: all 0.3s;
+            color: white;
+        }
+
+        .mosaic-item:hover {
+            background: #3a8b55;
+            transform: scale(1.01);
+        }
+
+        .mosaic-icon {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+
+        .mosaic-label {
+            font-weight: bold;
+            font-size: 1rem;
+            margin-bottom: 5px;
+        }
+
+        .mosaic-desc {
+            font-size: 0.7rem;
+            opacity: 0.8;
+        }
+
+        /* Barra de participación */
+        .participation-bar {
+            background: #f5f5f0;
+            padding: 12px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            font-size: 0.85rem;
+            border-bottom: 2px solid #d4af37;
+            position: relative;
+        }
+
+        .participation-bar::before {
+            content: "📜";
+            position: absolute;
+            left: 10px;
+            top: -10px;
+            font-size: 1.2rem;
+            opacity: 0.5;
+        }
+
+        .icon-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: white;
+            padding: 5px 15px;
+            border-radius: 30px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border: 1px solid #d4af37;
+        }
+
+        /* Grid de 2 columnas */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+        }
+
+        /* Tarjetas */
+        .card {
+            padding: 25px;
+            margin: 20px;
+            border-radius: 24px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.08);
+            transition: transform 0.2s;
+            position: relative;
+            background: white;
+        }
+
+        .card::before {
+            content: "⚓";
+            position: absolute;
+            bottom: 15px;
+            right: 20px;
+            font-size: 2rem;
+            opacity: 0.1;
+            pointer-events: none;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .problems {
+            background: #fff5f5;
+            border-left: 8px solid #e53e3e;
+        }
+
+        .opportunities {
+            background: #fffff0;
+            border-left: 8px solid #ed8936;
+        }
+
+        .strengths {
+            background: #f0fff4;
+            border-left: 8px solid #38a169;
+        }
+
+        .stats-card {
+            background: linear-gradient(135deg, #fef9e6 0%, #fff6e0 100%);
+            border-left: 8px solid #d4af37;
+        }
+
+        .card h2 {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .issue-table {
+            width: 100%;
+            margin: 15px 0;
+        }
+
+        .issue-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #e2e8f0;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .issue-name {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 600;
+        }
+
+        .severity {
+            display: flex;
+            gap: 4px;
+        }
+
+        .severity-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #cbd5e0;
+        }
+
+        .severity-dot.red { background: #e53e3e; }
+        .severity-dot.orange { background: #ed8936; }
+        .severity-dot.yellow { background: #ecc94b; }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+
+        .badge-urgent { background: #e53e3e; color: white; }
+        .badge-mid { background: #ed8936; color: white; }
+
+        .word-cloud {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .cloud-word {
+            background: #e2e8f0;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin: 15px 0;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 12px;
+            background: rgba(26, 79, 46, 0.05);
+            border-radius: 16px;
+            border: 1px solid rgba(212, 175, 55, 0.3);
+        }
+
+        .stat-number {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #1a4f2e;
+        }
+
+        .stat-label {
+            font-size: 0.7rem;
+            color: #4a5568;
+        }
+
+        /* Timón */
+        .rudder-section {
+            background: #1a4f2e;
+            padding: 35px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .rudder-section::before {
+            content: "🌊🌊🌊";
+            position: absolute;
+            font-size: 4rem;
+            opacity: 0.08;
+            bottom: -20px;
+            left: 0;
+            right: 0;
+            pointer-events: none;
+            letter-spacing: 10px;
+        }
+
+        .rudder-section h2 {
+            color: #d4af37;
+            font-size: 1.6rem;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .action-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .action-card {
+            background: white;
+            border-radius: 20px;
+            padding: 20px 15px;
+            text-align: center;
+            transition: all 0.3s;
+            border-bottom: 4px solid #d4af37;
+            cursor: default;
+        }
+
+        .action-card:hover {
+            transform: scale(1.03) rotate(0.5deg);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+        }
+
+        .action-icon {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+
+        .action-title {
+            font-weight: bold;
+            font-size: 0.9rem;
+            color: #1a4f2e;
+            margin-bottom: 8px;
+        }
+
+        .action-desc {
+            font-size: 0.7rem;
+            color: #4a5568;
+        }
+
+        /* Footer */
+        .footer {
+            background: #0d3320;
+            color: #d4af37;
+            text-align: center;
+            padding: 20px;
+            font-size: 0.75rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            border-top: 2px solid #d4af37;
+        }
+
+        .compass {
+            font-size: 1.2rem;
+        }
+
+        .highlight {
+            color: #d4af37;
+            font-weight: bold;
+        }
+
+        @media (max-width: 800px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+            .header-simple h1 {
+                font-size: 1.3rem;
+            }
+            .footer {
+                flex-direction: column;
+            }
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            .mosaic-grid {
+                grid-template-columns: 1fr;
+            }
+            .pillars {
+                gap: 10px;
+            }
+            .pillar {
+                padding: 6px 12px;
+            }
+            .pillar-text {
+                font-size: 0.7rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="wave-bg"></div>
+    <div class="dashboard">
+        <!-- Cabecera -->
+        <div class="header-simple">
+            <h1>
+                <span class="anchor-icon">⚓</span>
+                BITÁCORA DE NAVEGACIÓN INSTITUCIONAL
+                <span class="anchor-icon">⚓</span>
+            </h1>
+            <div class="subtitle">Rumbo hacia la excelencia · Voces que guían el camino</div>
+            <div class="wave-decoration"></div>
+        </div>
+
+        <!-- OBJETIVO DE LA ENCUESTA Y CUATRO PILARES -->
+        <div class="mission-section">
+            <div class="mission-text">
+                <strong>🎯 OBJETIVO DE ESTA BITÁCORA:</strong> Conocer las percepciones, necesidades y expectativas respecto a la experiencia educativa de <strong>estudiantes, padres de familia, cuidadores y acudientes</strong> del Colegio Balbino García. Un mapa trazado colectivamente para navegar hacia la mejora continua.
+            </div>
+            <div class="pillars">
+                <div class="pillar">
+                    <span class="pillar-icon">📚</span>
+                    <span class="pillar-text">ACADÉMICOS</span>
+                </div>
+                <div class="pillar">
+                    <span class="pillar-icon">🏛️</span>
+                    <span class="pillar-text">INFRAESTRUCTURA</span>
+                </div>
+                <div class="pillar">
+                    <span class="pillar-icon">🤝</span>
+                    <span class="pillar-text">CONVIVENCIA</span>
+                </div>
+                <div class="pillar">
+                    <span class="pillar-icon">🚀</span>
+                    <span class="pillar-text">PROYECCIÓN FUTURA</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ENLACES DE LAS ENCUESTAS -->
+        <div class="links-section">
+            <a href="https://forms.gle/ADwftHrwwkGg7QD26" target="_blank" class="survey-link">
+                <span class="link-icon">📚</span>
+                <span class="link-text">ENCUESTA PRIMARIA</span>
+                <span class="link-url">forms.gle/ADwftHrwwkGg7QD26</span>
+            </a>
+            <a href="https://forms.gle/Bi7H5bnvwLoWXFkn8" target="_blank" class="survey-link">
+                <span class="link-icon">🎓</span>
+                <span class="link-text">ENCUESTA SECUNDARIA</span>
+                <span class="link-url">forms.gle/Bi7H5bnvwLoWXFkn8</span>
+            </a>
+        </div>
+
+        <!-- MOSAICO DE LAS TRES SEDES -->
+        <div class="mosaic-section">
+            <div class="mosaic-title">🏫 NUESTRAS SEDES · ORGULLO BALBINISTA 🏫</div>
+            <div class="mosaic-grid">
+                <div class="mosaic-item">
+                    <div class="mosaic-icon">🏛️</div>
+                    <div class="mosaic-label">Sede Principal</div>
+                    <div class="mosaic-desc">Administración · Bachillerato · Laboratorios</div>
+                </div>
+                <div class="mosaic-item">
+                    <div class="mosaic-icon">📚</div>
+                    <div class="mosaic-label">Sede B</div>
+                    <div class="mosaic-desc">Primaria · Biblioteca · Aulas interactivas</div>
+                </div>
+                <div class="mosaic-item">
+                    <div class="mosaic-icon">🌈</div>
+                    <div class="mosaic-label">Sede C</div>
+                    <div class="mosaic-desc">Jardín · Preescolar · Zonas de juego</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Barra de participación -->
+        <div class="participation-bar">
+            <div class="icon-group">
+                <span>📚</span> <strong>PRIMARIA</strong> 
+                <span style="background:#1a4f2e; color:white; padding:2px 10px; border-radius:20px; margin-left:8px;">420 tripulantes</span>
+            </div>
+            <div class="icon-group">
+                <span>🎓</span> <strong>SECUNDARIA</strong> 
+                <span style="background:#1a4f2e; color:white; padding:2px 10px; border-radius:20px; margin-left:8px;">720 tripulantes</span>
+            </div>
+            <div class="icon-group">
+                <span>📊</span> <strong>COMUNIDAD NAVEGANTE</strong> 
+                <span style="background:#d4af37; color:#1a4f2e; padding:2px 10px; border-radius:20px; margin-left:8px; font-weight:bold;">1.140 voces</span>
+            </div>
+            <div class="icon-group">
+                <span>🗓️</span> Travesía 2025-2026
+            </div>
+        </div>
+
+        <!-- RESULTADOS: Tormentas -->
+        <div class="grid-2">
+            <div class="card problems">
+                <h2><span>⚠️🌊</span> TORMENTAS · Fallas en la navegación</h2>
+                <div class="issue-table">
+                    <div class="issue-row">
+                        <div class="issue-name"><span>🚽💧</span> Baños en mal estado</div>
+                        <div class="severity">
+                            <div class="severity-dot red"></div><div class="severity-dot red"></div>
+                            <div class="severity-dot red"></div><div class="severity-dot red"></div>
+                            <div class="severity-dot red"></div>
+                        </div>
+                    </div>
+                    <div class="issue-row">
+                        <div class="issue-name"><span>🌡️🥵</span> Calor extremo / Sin ventilación</div>
+                        <div class="severity">
+                            <div class="severity-dot red"></div><div class="severity-dot red"></div>
+                            <div class="severity-dot red"></div><div class="severity-dot orange"></div>
+                        </div>
+                    </div>
+                    <div class="issue-row">
+                        <div class="issue-name"><span>🪑💔</span> Pupitres dañados y mobiliario viejo</div>
+                        <div class="severity">
+                            <div class="severity-dot red"></div><div class="severity-dot red"></div>
+                            <div class="severity-dot red"></div><div class="severity-dot orange"></div>
+                        </div>
+                    </div>
+                    <div class="issue-row">
+                        <div class="issue-name"><span>⚽🕳️</span> Canchas en mal estado (huecos, losa fracturada)</div>
+                        <div class="severity">
+                            <div class="severity-dot red"></div><div class="severity-dot orange"></div>
+                            <div class="severity-dot orange"></div><div class="severity-dot yellow"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="word-cloud">
+                    <span class="cloud-word">💧 Goteras en cielos rasos</span>
+                    <span class="cloud-word">🧴 Sin jabón / papel higiénico</span>
+                    <span class="cloud-word">🏟️ Necesidad de polisombra</span>
+                    <span class="cloud-word">🔨 Estructura deteriorada</span>
+                </div>
+            </div>
+
+            <!-- Rumbos por corregir -->
+            <div class="card opportunities">
+                <h2><span>🌪️📐</span> RUMBOS POR CORREGIR</h2>
+                <div class="issue-table">
+                    <div class="issue-row">
+                        <div class="issue-name"><span>📐➕</span> Matemáticas: metodología práctica</div>
+                        <span class="badge badge-mid">78% lo solicita</span>
+                    </div>
+                    <div class="issue-row">
+                        <div class="issue-name"><span>🇬🇧🗣️</span> Inglés: conversación y tecnología</div>
+                        <span class="badge badge-mid">72% lo solicita</span>
+                    </div>
+                    <div class="issue-row">
+                        <div class="issue-name"><span>❤️🤝</span> Talleres de respeto, bullying y emociones</div>
+                        <span class="badge badge-mid">85% · ¡Urgente!</span>
+                    </div>
+                    <div class="issue-row">
+                        <div class="issue-name"><span>🎓💰</span> Orientación universitaria / becas / hojas de vida</div>
+                        <span class="badge badge-mid">91% de 11° lo necesita</span>
+                    </div>
+                </div>
+                <div class="word-cloud">
+                    <span class="cloud-word">🧠 Inteligencia emocional</span>
+                    <span class="cloud-word">💊 Prevención de drogas</span>
+                    <span class="cloud-word">📄 Hoja de vida y entrevistas</span>
+                    <span class="cloud-word">🧪 Clases más experimentales</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Estadísticas clave -->
+        <div style="padding: 0 20px 0 20px;">
+            <div class="card stats-card">
+                <h2><span>📊📈</span> CARTAS DE NAVEGACIÓN · Estadísticas del viaje</h2>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-number">94%</div>
+                        <div class="stat-label">Se sienten seguros a bordo</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">88%</div>
+                        <div class="stat-label">Contenidos "útiles para el futuro"</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">76%</div>
+                        <div class="stat-label">Prefieren trabajo colaborativo</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">82%</div>
+                        <div class="stat-label">Confían en los canales de apoyo</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">68%</div>
+                        <div class="stat-label">Creen que los canales son efectivos</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">73%</div>
+                        <div class="stat-label">Aspiran a educación superior</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Fortalezas -->
+        <div style="padding: 0 20px 10px 20px;">
+            <div class="card strengths">
+                <h2><span>💪🌟</span> VIENTOS A FAVOR · Velas desplegadas</h2>
+                <div style="display: flex; flex-wrap: wrap; gap: 25px; justify-content: space-between;">
+                    <div style="flex:1; text-align: center; min-width: 150px;">
+                        <div style="font-size: 2.2rem;">🤝📚</div>
+                        <div><strong>Trabajo colaborativo</strong></div>
+                        <div style="font-size:0.75rem; color:#4a5568;">Metodología favorita · 76%</div>
+                    </div>
+                    <div style="flex:1; text-align: center; min-width: 150px;">
+                        <div style="font-size: 2.2rem;">🛡️❤️</div>
+                        <div><strong>Clima de confianza y respeto</strong></div>
+                        <div style="font-size:0.75rem; color:#4a5568;">94% seguro · 82% conoce canales</div>
+                    </div>
+                    <div style="flex:1; text-align: center; min-width: 150px;">
+                        <div style="font-size: 2.2rem;">🎯🏆</div>
+                        <div><strong>Expectativa universitaria clara</strong></div>
+                        <div style="font-size:0.75rem; color:#4a5568;">73% aspira a educación superior</div>
+                    </div>
+                </div>
+                <div class="word-cloud" style="margin-top: 20px;">
+                    <span class="cloud-word">⭐ Relación docente-estudiante (82% satisfacción)</span>
+                    <span class="cloud-word">⭐ Actividades prácticas valoradas</span>
+                    <span class="cloud-word">⭐ 1.140 tripulantes comprometidos</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Timón: 5 Acciones Estratégicas -->
+        <div class="rudder-section">
+            <h2>
+                <span>⛵⚓</span> 
+                EL TIMÓN · RUMBO FIJO PARA EL 2026 
+                <span>🧭🗺️</span>
+            </h2>
+            <div class="action-grid">
+                <div class="action-card">
+                    <div class="action-icon">🚽🔧⚡</div>
+                    <div class="action-title">1. RESCATE DE BAÑOS Y AULAS</div>
+                    <div class="action-desc">Reparación inmediata de sanitarios, ventiladores, pupitres y cielos rasos · <span class="highlight">Prioridad máxima</span></div>
+                </div>
+                <div class="action-card">
+                    <div class="action-icon">💻📡📚</div>
+                    <div class="action-title">2. DOTACIÓN TECNOLÓGICA + BIBLIOTECA</div>
+                    <div class="action-desc">Computadores actualizados, internet estable y material bibliográfico nuevo</div>
+                </div>
+                <div class="action-card">
+                    <div class="action-icon">❤️🧠🤝</div>
+                    <div class="action-title">3. ESCUELA DE EMPATÍA</div>
+                    <div class="action-desc">Talleres contra bullying (85% lo solicita), salud mental, educación sexual y resolución de conflictos</div>
+                </div>
+                <div class="action-card">
+                    <div class="action-icon">📐➕🧪</div>
+                    <div class="action-title">4. MATEMÁTICAS + INGLÉS PRÁCTICO</div>
+                    <div class="action-desc">Metodología "aprender haciendo" · Clases con tecnología y conversación</div>
+                </div>
+                <div class="action-card">
+                    <div class="action-icon">🎓📄💰</div>
+                    <div class="action-title">5. RUTA UNIVERSITARIA</div>
+                    <div class="action-desc">Charlas de becas, créditos, hoja de vida, entrevistas · Orientación vocacional desde 9° · <span class="highlight">91% de estudiantes de 11° lo necesita</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <div class="compass">
+                🧭 ★ 🧭 ★ 🧭 ★ 🧭
+            </div>
+            <div>
+                📊 PRIMARIA: 420 · SECUNDARIA: 720 · TOTAL: 1.140 tripulantes consultados
+            </div>
+            <div>
+                🌊 Bitácora 2025-2026 · ¡Zarpamos hacia la mejora continua! ⚓
+            </div>
+        </div>
+    </div>
+</body>
+</html>
